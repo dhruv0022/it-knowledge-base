@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IT Knowledge Base — Dhruv Panchal</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* [Keep all existing CSS unchanged] */
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #1c2330;
+    --border: #30363d;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --accent3: #f78166;
+    --accent4: #d2a8ff;
+    --accent5: #ffa657;
+    --text: #e6edf3;
+    --text2: #8b949e;
+    --text3: #6e7681;
+    --tag-bg: #1f3045;
+    --warning: #d29922;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'IBM Plex Sans', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    position: fixed;
+    left: 0; top: 0; bottom: 0;
+    width: 280px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sidebar-header {
+    padding: 24px 20px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .kb-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .kb-logo-icon {
+    width: 32px; height: 32px;
+    background: var(--accent);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--bg);
+  }
+
+  .kb-logo-text {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    font-family: var(--mono);
+  }
+
+  .kb-meta {
+    font-size: 11px;
+    color: var(--text3);
+    font-family: var(--mono);
+  }
+
+  .search-box {
+    margin: 16px 20px;
+  }
+
+  .search-box input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 12px 8px 32px;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236e7681' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: 10px center;
+  }
+
+  .search-box input:focus { border-color: var(--accent); }
+  .search-box input::placeholder { color: var(--text3); }
+
+  .nav-section {
+    padding: 8px 0;
+  }
+
+  .nav-section-label {
+    padding: 6px 20px 4px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text3);
+    font-family: var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 20px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text2);
+    border-left: 2px solid transparent;
+    transition: all 0.15s;
+    text-decoration: none;
+  }
+
+  .nav-item:hover { color: var(--text); background: var(--surface2); }
+  .nav-item.active {
+    color: var(--accent);
+    background: rgba(88,166,255,0.08);
+    border-left-color: var(--accent);
+  }
+
+  .nav-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding: 16px 20px;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--text3);
+    font-family: var(--mono);
+  }
+
+  /* MAIN CONTENT */
+  .main {
+    margin-left: 280px;
+    min-height: 100vh;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    background: rgba(13,17,23,0.9);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 40px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text3);
+    font-family: var(--mono);
+    z-index: 50;
+  }
+
+  .breadcrumb-sep { color: var(--border); }
+  .breadcrumb-current { color: var(--text2); }
+
+  .content {
+    padding: 48px 56px 80px;
+    max-width: 860px;
+  }
+
+  /* PAGE SECTIONS */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* HERO */
+  .hero {
+    margin-bottom: 48px;
+  }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(63,185,80,0.1);
+    border: 1px solid rgba(63,185,80,0.3);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 11px;
+    color: var(--accent2);
+    font-family: var(--mono);
+    margin-bottom: 20px;
+  }
+
+  .hero-tag::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--accent2);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  h1 {
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.2;
+    margin-bottom: 16px;
+    letter-spacing: -0.02em;
+  }
+
+  h1 span { color: var(--accent); }
+
+  .hero-desc {
+    font-size: 16px;
+    color: var(--text2);
+    max-width: 580px;
+    line-height: 1.7;
+  }
+
+  /* STAT CARDS */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin: 32px 0;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+  }
+
+  .stat-num {
+    font-family: var(--mono);
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .stat-label {
+    font-size: 12px;
+    color: var(--text3);
+  }
+
+  /* CATEGORY CARDS */
+  .category-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin-top: 16px;
+  }
+
+  .category-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .category-card:hover {
+    border-color: var(--accent);
+    background: var(--surface2);
+    transform: translateY(-1px);
+  }
+
+  .cat-icon {
+    font-size: 24px;
+    margin-bottom: 10px;
+  }
+
+  .cat-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .cat-count {
+    font-size: 12px;
+    color: var(--text3);
+    font-family: var(--mono);
+  }
+
+  /* ARTICLE STYLES */
+  .article-header {
+    margin-bottom: 36px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .article-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .tag {
+    background: var(--tag-bg);
+    border: 1px solid rgba(88,166,255,0.2);
+    color: var(--accent);
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-family: var(--mono);
+  }
+
+  .tag.green { background: rgba(63,185,80,0.1); border-color: rgba(63,185,80,0.3); color: var(--accent2); }
+  .tag.orange { background: rgba(255,166,87,0.1); border-color: rgba(255,166,87,0.3); color: var(--accent5); }
+  .tag.red { background: rgba(247,129,102,0.1); border-color: rgba(247,129,102,0.3); color: var(--accent3); }
+  .tag.purple { background: rgba(210,168,255,0.1); border-color: rgba(210,168,255,0.3); color: var(--accent4); }
+
+  h2 {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 8px;
+    letter-spacing: -0.01em;
+  }
+
+  .article-meta {
+    font-size: 12px;
+    color: var(--text3);
+    font-family: var(--mono);
+    display: flex;
+    gap: 16px;
+  }
+
+  h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    margin: 28px 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  h3::before {
+    content: '';
+    width: 3px;
+    height: 16px;
+    background: var(--accent);
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  p { color: var(--text2); margin-bottom: 12px; line-height: 1.75; }
+
+  /* STEPS */
+  .steps {
+    counter-reset: step;
+    margin: 16px 0;
+  }
+
+  .step {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 16px;
+    counter-increment: step;
+  }
+
+  .step-num {
+    flex-shrink: 0;
+    width: 28px; height: 28px;
+    background: var(--accent);
+    color: var(--bg);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: var(--mono);
+    margin-top: 2px;
+  }
+
+  .step-content strong {
+    display: block;
+    color: var(--text);
+    font-size: 14px;
+    margin-bottom: 4px;
+  }
+
+  .step-content p {
+    font-size: 13px;
+    color: var(--text2);
+    margin: 0;
+  }
+
+  /* CODE BLOCKS */
+  .code-block {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--accent2);
+    margin: 12px 0;
+    overflow-x: auto;
+    position: relative;
+  }
+
+  .code-label {
+    position: absolute;
+    top: 8px; right: 12px;
+    font-size: 10px;
+    color: var(--text3);
+    font-family: var(--mono);
+  }
+
+  /* CALLOUTS */
+  .callout {
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin: 16px 0;
+    display: flex;
+    gap: 12px;
+    font-size: 13px;
+  }
+
+  .callout.info { background: rgba(88,166,255,0.08); border-left: 3px solid var(--accent); }
+  .callout.success { background: rgba(63,185,80,0.08); border-left: 3px solid var(--accent2); }
+  .callout.warning { background: rgba(210,153,34,0.08); border-left: 3px solid var(--warning); }
+  .callout.danger { background: rgba(247,129,102,0.08); border-left: 3px solid var(--accent3); }
+
+  .callout-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .callout p { margin: 0; color: var(--text2); }
+  .callout strong { color: var(--text); }
+
+  /* INTERVIEW Q&A */
+  .qa-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin: 16px 0;
+    overflow: hidden;
+  }
+
+  .qa-question {
+    padding: 14px 16px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .qa-q-badge {
+    background: var(--accent);
+    color: var(--bg);
+    border-radius: 4px;
+    padding: 1px 7px;
+    font-size: 10px;
+    font-family: var(--mono);
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .qa-answer {
+    padding: 14px 16px;
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.7;
+  }
+
+  .qa-answer strong { color: var(--text); }
+
+  /* ESCALATION TABLE */
+  .esc-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 13px;
+  }
+
+  .esc-table th {
+    background: var(--surface2);
+    color: var(--text);
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 11px;
+    font-family: var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    border: 1px solid var(--border);
+  }
+
+  .esc-table td {
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    color: var(--text2);
+    vertical-align: top;
+  }
+
+  .esc-table tr:hover td { background: var(--surface2); }
+
+  /* SECTION DIVIDER */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 36px 0;
+  }
+
+  /* BACK BUTTON */
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text3);
+    cursor: pointer;
+    font-family: var(--mono);
+    margin-bottom: 24px;
+    transition: color 0.15s;
+  }
+  .back-btn:hover { color: var(--accent); }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-header">
+    <div class="kb-logo">
+      <div class="kb-logo-icon">KB</div>
+      <div>
+        <div class="kb-logo-text">IT Knowledge Base</div>
+        <div class="kb-meta">Dhruv Panchal · v1.0</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="Search articles..." oninput="handleSearch(this.value)">
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-label">Overview</div>
+    <a class="nav-item active" onclick="showPage('home', this)">
+      <div class="nav-dot" style="background:#58a6ff"></div> Home
+    </a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-label">Network</div>
+    <a class="nav-item" onclick="showPage('wifi', this)">
+      <div class="nav-dot" style="background:#3fb950"></div> Wi-Fi Troubleshooting
+    </a>
+    <a class="nav-item" onclick="showPage('vpn', this)">
+      <div class="nav-dot" style="background:#3fb950"></div> VPN Issues
+    </a>
+    <a class="nav-item" onclick="showPage('network-slow', this)">
+      <div class="nav-dot" style="background:#3fb950"></div> Slow Network / Connectivity
+    </a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-label">Hardware</div>
+    <a class="nav-item" onclick="showPage('printer', this)">
+      <div class="nav-dot" style="background:#ffa657"></div> Printer Problems
+    </a>
+    <a class="nav-item" onclick="showPage('monitor', this)">
+      <div class="nav-dot" style="background:#ffa657"></div> Monitor / Display Issues
+    </a>
+    <a class="nav-item" onclick="showPage('peripherals', this)">
+      <div class="nav-dot" style="background:#ffa657"></div> Keyboard, Mouse & USB
+    </a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-label">Operating Systems</div>
+    <a class="nav-item" onclick="showPage('windows', this)">
+      <div class="nav-dot" style="background:#d2a8ff"></div> Windows Troubleshooting
+    </a>
+    <a class="nav-item" onclick="showPage('macos', this)">
+      <div class="nav-dot" style="background:#d2a8ff"></div> macOS Troubleshooting
+    </a>
+    <a class="nav-item" onclick="showPage('performance', this)">
+      <div class="nav-dot" style="background:#d2a8ff"></div> Slow Computer / Performance
+    </a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-label">Applications</div>
+    <a class="nav-item" onclick="showPage('email', this)">
+      <div class="nav-dot" style="background:#f78166"></div> Email / Outlook Issues
+    </a>
+    <a class="nav-item" onclick="showPage('office', this)">
+      <div class="nav-dot" style="background:#f78166"></div> Microsoft Office / 365
+    </a>
+    <a class="nav-item" onclick="showPage('browser', this)">
+      <div class="nav-dot" style="background:#f78166"></div> Browser & Web App Issues
+    </a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-label">Account Management</div>
+    <a class="nav-item" onclick="showPage('ad', this)">
+      <div class="nav-dot" style="background:#58a6ff"></div> Active Directory / Accounts
+    </a>
+    <a class="nav-item" onclick="showPage('password', this)">
+      <div class="nav-dot" style="background:#58a6ff"></div> Password Resets & MFA
+    </a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-label">Service Desk</div>
+    <a class="nav-item" onclick="showPage('ticketing', this)">
+      <div class="nav-dot" style="background:#d29922"></div> Ticket Management
+    </a>
+    <a class="nav-item" onclick="showPage('escalation', this)">
+      <div class="nav-dot" style="background:#d29922"></div> Escalation Procedures
+    </a>
+  </div>
+
+  <div class="sidebar-footer">
+    📋 11 articles · Last updated Apr 2026
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <span>IT Knowledge Base</span>
+    <span class="breadcrumb-sep">/</span>
+    <span class="breadcrumb-current" id="breadcrumb">Home</span>
+  </div>
+
+  <div class="content">
+
+    <!-- HOME PAGE -->
+    <div class="page active" id="page-home">
+      <div class="hero">
+        <div class="hero-tag">LIVE · Service Desk Knowledge Base</div>
+        <h1>IT Support<br><span>Knowledge Base</span></h1>
+        <p class="hero-desc">A professional reference guide covering real-world IT support scenarios, step-by-step troubleshooting procedures, and service desk best practices.</p>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-num">11</div><div class="stat-label">Articles</div></div>
+        <div class="stat-card"><div class="stat-num">60+</div><div class="stat-label">Troubleshooting Steps</div></div>
+        <div class="stat-card"><div class="stat-num">5</div><div class="stat-label">Categories</div></div>
+        <div class="stat-card"><div class="stat-num">98%</div><div class="stat-label">SLA Target</div></div>
+      </div>
+
+      <h3 style="margin-top:32px">Browse by Category</h3>
+      <div class="category-grid">
+        <div class="category-card" onclick="showPage('wifi', document.querySelector('[onclick*=wifi]'))">
+          <div class="cat-icon">🌐</div>
+          <div class="cat-title">Network & Connectivity</div>
+          <div class="cat-count">3 articles — Wi-Fi, VPN, Speed</div>
+        </div>
+        <div class="category-card" onclick="showPage('printer', document.querySelector('[onclick*=printer]'))">
+          <div class="cat-icon">🖨️</div>
+          <div class="cat-title">Hardware & Peripherals</div>
+          <div class="cat-count">3 articles — Printer, Monitor, USB</div>
+        </div>
+        <div class="category-card" onclick="showPage('windows', document.querySelector('[onclick*=windows]'))">
+          <div class="cat-icon">💻</div>
+          <div class="cat-title">Operating Systems</div>
+          <div class="cat-count">3 articles — Windows, macOS, Performance</div>
+        </div>
+        <div class="category-card" onclick="showPage('email', document.querySelector('[onclick*=email]'))">
+          <div class="cat-icon">📧</div>
+          <div class="cat-title">Applications</div>
+          <div class="cat-count">3 articles — Email, Office 365, Browser</div>
+        </div>
+        <div class="category-card" onclick="showPage('ad', document.querySelector('[onclick*=\"showPage(\'ad\'\"]'))">
+          <div class="cat-icon">🔐</div>
+          <div class="cat-title">Account Management</div>
+          <div class="cat-count">2 articles — AD, Passwords, MFA</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WI-FI PAGE -->
+    <div class="page" id="page-wifi">
+      <div class="back-btn" onclick="showPage('home', document.querySelector('[onclick*=home]'))">← Back to Home</div>
+      <div class="article-header">
+        <div class="article-tags">
+          <span class="tag green">Network</span>
+          <span class="tag">Tier 1</span>
+          <span class="tag orange">Common</span>
+        </div>
+        <h2>Wi-Fi Troubleshooting</h2>
+        <div class="article-meta">
+          <span>⏱ Est. resolution: 5–15 min</span>
+          <span>📞 First-call resolution: ~85%</span>
+        </div>
+      </div>
+
+      <p>Wi-Fi issues are among the most frequent service desk tickets. Always start with the simplest fixes before escalating. The majority of issues are resolved by Step 4 or earlier.</p>
+
+      <h3>Step-by-Step Troubleshooting</h3>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <strong>Confirm the problem scope</strong>
+            <p>Ask: Is Wi-Fi off on the device or no networks visible? Is it one site/app or all internet? Is it only this device or all devices on the network?</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <strong>Check physical / hardware basics</strong>
+            <p>Ensure Wi-Fi is enabled (not in Airplane Mode). On laptops, check for a physical Wi-Fi toggle key (Fn + F2, etc.). Verify the device is within router range.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <strong>Forget and reconnect to the network</strong>
+            <p>Go to Wi-Fi settings → Forget the corporate network → Re-enter credentials. This clears corrupted network profiles that silently prevent connection.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <strong>Restart the network stack</strong>
+            <p>Run as Administrator:</p>
+          </div>
+        </div>
+      </div>
+      <div class="code-block">
+        <span class="code-label">CMD (Admin)</span>
+        netsh winsock reset<br>
+        netsh int ip reset<br>
+        ipconfig /release<br>
+        ipconfig /flushdns<br>
+        ipconfig /renew
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">5</div>
+          <div class="step-content">
+            <strong>Update or reinstall the Wi-Fi driver</strong>
+            <p>Device Manager → Network Adapters → right-click Wi-Fi adapter → Update driver. If that fails, uninstall and reboot (Windows will reinstall automatically).</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">6</div>
+          <div class="step-content">
+            <strong>Check DHCP / IP address</strong>
+            <p>Run <code>ipconfig</code> — if the IP starts with 169.254.x.x, the device failed to get a DHCP lease. Restart router/switch or assign a static IP temporarily.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">7</div>
+          <div class="step-content">
+            <strong>Escalate if unresolved</strong>
+            <p>If the issue affects multiple users, escalate to the network team with: device hostname, SSID, IP (if any), error messages, and steps already taken.</p>
+          </div>
+        </div>
+      </div>
+
+      <h3>Common Scenarios</h3>
+      <div class="qa-block">
+        <div class="qa-question"><span class="qa-q-badge">Q</span> User connects to Wi-Fi but has no internet access</div>
+        <div class="qa-answer">Run <strong>ping 8.8.8.8</strong> — if it succeeds, the issue is DNS (run <code>ipconfig /flushdns</code>, set DNS to 8.8.8.8). If ping fails, the issue is upstream — check if other devices are affected. If yes, escalate to network team as a router/ISP issue.</div>
+      </div>
+      <div class="qa-block">
+        <div class="qa-question"><span class="qa-q-badge">Q</span> Wi-Fi drops frequently / unstable connection</div>
+        <div class="qa-answer">Check signal strength — if below -70 dBm, user needs to relocate closer to the AP or request a Wi-Fi extender. Also check for interference: change router channel from auto to a fixed 5 GHz channel (36, 40, 44). Update the wireless driver.</div>
+      </div>
+
+      <div class="callout warning">
+        <div class="callout-icon">⚠️</div>
+        <p><strong>Escalation trigger:</strong> If more than 3 users in the same area report the same issue simultaneously, this is likely an access point failure. Escalate to network team immediately — do not troubleshoot individually.</p>
+      </div>
+    </div>
+
+    <!-- PRINTER PAGE -->
+    <div class="page" id="page-printer">
+      <div class="back-btn" onclick="showPage('home', document.querySelector('[onclick*=home]'))">← Back to Home</div>
+      <div class="article-header">
+        <div class="article-tags">
+          <span class="tag orange">Hardware</span>
+          <span class="tag">Tier 1</span>
+          <span class="tag orange">Very Common</span>
+        </div>
+        <h2>Printer Problems</h2>
+        <div class="article-meta">
+          <span>⏱ Est. resolution: 5–20 min</span>
+          <span>📞 First-call resolution: ~80%</span>
+        </div>
+      </div>
+
+      <p>Printer issues are the #1 hardware complaint at most service desks. The key is to distinguish between <strong>connectivity issues</strong> (printer offline/not found) and <strong>print quality issues</strong> (paper jams, blank pages).</p>
+
+      <h3>Printer Offline — Step-by-Step</h3>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <strong>Check physical state</strong>
+            <p>Verify the printer is powered on (no amber/red light), paper tray is loaded, no paper jam, and all access panels are closed.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <strong>Clear the print queue</strong>
+            <p>Control Panel → Devices and Printers → right-click → See what's printing → Cancel all documents. Stuck jobs block all new prints.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <strong>Set printer back online</strong>
+            <p>Right-click the printer → "See what's printing" → Printer menu → uncheck "Use Printer Offline".</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <strong>Restart Print Spooler service</strong>
+          </div>
+        </div>
+      </div>
+      <div class="code-block">
+        <span class="code-label">CMD (Admin)</span>
+        net stop spooler<br>
+        del /Q /F /S "%systemroot%\System32\spool\PRINTERS\*.*"<br>
+        net start spooler
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">5</div>
+          <div class="step-content">
+            <strong>For network printers — ping the printer IP</strong>
+            <p>Get the printer IP from its control panel (usually Settings → Network Info). Run <code>ping [printer-IP]</code>. If it fails, the printer lost network connection — restart the printer and re-check.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">6</div>
+          <div class="step-content">
+            <strong>Remove and re-add the printer</strong>
+            <p>Delete the printer from Devices and Printers → Add a printer → Add by IP address or browse network. Reinstall the correct driver from the manufacturer's site.</p>
+          </div>
+        </div>
+      </div>
+
+      <h3>Common Scenarios</h3>
+      <div class="qa-block">
+        <div class="qa-question"><span class="qa-q-badge">Q</span> Printer prints blank pages</div>
+        <div class="qa-answer">This is almost always low/empty ink or toner cartridges. Check levels on the printer's LCD screen or via the manufacturer's software. If ink is fine, the printhead may be clogged — run the built-in "Clean Printhead" utility from the printer settings menu.</div>
+      </div>
+      <div class="qa-block">
+        <div class="qa-question"><span class="qa-q-badge">Q</span> Paper jam — paper removed but printer still shows jam error</div>
+        <div class="qa-answer">Power cycle the printer completely (hold power off for 30 seconds). Open all access doors and check all paper paths including the back panel — even a small torn piece will trigger the sensor. If the error persists after full inspection, escalate for hardware service.</div>
+      </div>
+      <div class="qa-block">
+        <div class="qa-question"><span class="qa-q-badge">Q</span> Printer not showing up for a specific user but works for others</div>
+        <div class="qa-answer">This is a permissions or mapping issue. Check if the user's account has print permissions in Active Directory. Re-map the network printer via Group Policy or manually using <code>\\printserver\printername</code> in the Run dialog.</div>
+      </div>
+    </div>
+
+    <!-- VPN PAGE -->
+    <div class="page" id="page-vpn">
+      <div class="back-btn" onclick="showPage('home', document.querySelector('[onclick*=home]'))">← Back to Home</div>
+      <div class="article-header">
+        <div class="article-tags">
+          <span class="tag green">Network</span><span class="tag">Tier 1-2</span>
+        </div>
+        <h2>VPN Issues</h2>
+        <div class="article-meta"><span>⏱ Est. resolution: 10–20 min</span></div>
+      </div>
+      <p>VPN issues typically fall into three categories: authentication failures, client software errors, and network-level blocks.</p>
+      <h3>Troubleshooting Steps</h3>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-content"><strong>Verify credentials and MFA</strong><p>Confirm the user is entering their current network password (not an old one) and that MFA (Duo/Authenticator) is approving the push notification.</p></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-content"><strong>Check local internet connection</strong><p>VPN requires working internet first. Run <code>ping 8.8.8.8</code> — if this fails, fix the internet connection before troubleshooting VPN.</p></div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-content"><strong>Reinstall / update VPN client</strong><p>Uninstall the VPN client completely, reboot, and install the latest version from IT-approved source. Cached corrupted configs frequently cause connection failures.</p></div></div>
+        <div class="step"><div class="step-num">4</div><div class="step-content"><strong>Check firewall / antivirus</strong><p>Temporarily disable third-party firewall/AV and retry. If VPN connects, add the VPN client as an exception in the security software.</p></div></div>
+        <div class="step"><div class="step-num">5</div><div class="step-content"><strong>Try alternate VPN protocol</strong><p>If available, switch from SSL to IPSec or vice versa in the VPN client settings. Some ISPs or hotel networks block specific ports.</p></div></div>
+      </div>
+      <div class="callout warning">
+        <div class="callout-icon">⚠️</div>
+        <p><strong>Security note:</strong> Never troubleshoot VPN by disabling MFA. If a user's MFA device is lost or unavailable, escalate to the security team for a temporary bypass token — do not create workarounds.</p>
+      </div>
+    </div>
+
+    <!-- NETWORK SLOW PAGE -->
+    <div class="page" id="page-network-slow">
+      <div class="back-btn" onclick="showPage('home', document.querySelector('[onclick*=home]'))">← Back to Home</div>
+      <div class="article-header">
+        <div class="article-tags"><span class="tag green">Network</span><span class="tag">Tier 1-2</span></div>
+        <h2>Slow Network / Connectivity</h2>
+        <div class="article-meta"><span>⏱ Est. resolution: 10–30 min</span></div>
+      </div>
+      <p>Slow network issues require distinguishing between a device-specific problem, a local network issue, or a wider infrastructure problem.</p>
+      <h3>Diagnostic Commands</h3>
+      <div class="code-block">
+        <span class="code-label">CMD</span>
+        ping google.com -t          (sustained ping — look for packet loss)<br>
+        tracert google.com          (find where latency spikes occur)<br>
+        netstat -an                 (check for unusual connections)<br>
+        speedtest-cli               (if installed — check actual speeds)
+      </div>
+      <h3>Troubleshooting Steps</h3>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-content"><strong>Run a speed test</strong><p>Use speedtest.net on the affected device. Compare results to the contracted speeds. If speed is normal but browsing is slow, the issue may be DNS or a specific app.</p></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-content"><strong>Check for bandwidth hogs</strong><p>Task Manager → Performance → Open Resource Monitor → Network tab. Identify processes consuming high bandwidth. Common culprits: Windows Update, OneDrive sync, backup software.</p></div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-content"><strong>Test wired vs wireless</strong><p>Connect via Ethernet and re-test speed. If wired is significantly faster, the issue is the Wi-Fi — check AP channel congestion and signal strength.</p></div></div>
+        <div class="step"><div class="step-num">4</div><div class="step-content"><strong>Escalate if network-wide</strong><p>If multiple users report simultaneous slowness, escalate to network team with traceroute results showing where latency increases.</p></div></div>
+      </div>
+    </div>
+
+    <!-- MONITOR PAGE -->
+    <div class="page" id="page-monitor">
+      <div class="back-btn" onclick="showPage('home', document.querySelector('[onclick*=home]'))">← Back to Home</div>
+      <div class="article-header">
+        <div class="article-tags"><span class="tag orange">Hardware</span><span class="tag">Tier 1</span></div>
+        <h2>Monitor / Display Issues</h2>
+      </div>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-content"><strong>No display / black screen</strong><p>Check all cable connections (HDMI/DisplayPort/VGA). Try a different cable. Try the monitor on another computer to isolate whether it's the monitor or GPU.</p></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-content"><strong>External monitor not detected</strong><p>Press Win + P → select "Extend" or "Duplicate". Right-click desktop → Display Settings → "Detect". Update graphics driver via Device Manager.</p></div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-content"><strong>Blurry / wrong resolution</strong><p>Display Settings → Resolution → set to "Recommended". If using a 4K monitor, also check Scaling settings (should be 150-200%).</p></div></div>
+        <div class="step"><div class="step-num">4</div><div class="step-content"><strong>Screen flickering</strong><p>Likely a refresh rate mismatch or failing cable. Set refresh rate to 60Hz as a baseline. Replace the cable — this is the most common fix for flickering.</p></div></div>
+      </div>
+    </div>
+
+    <!-- PERIPHERALS PAGE -->
+    <div class="page" id="page-peripherals">
+      <div class="back-btn" onclick="showPage('home', document.querySelector('[onclick*=home]'))">← Back to Home</div>
+      <div class="article-header">
+        <div class="article-tags"><span class="tag orange">Hardware</span><span class="tag">Tier 1</span></div>
+        <h2>Keyboard, Mouse & USB Devices</h2>
+      </div>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-content"><strong>Device not recognized</strong><p>Try a different USB port. Try the device on a different computer. If USB hub in use, test direct connection to the computer. Check Device Manager for yellow warning icons.</p></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-content"><strong>Wireless keyboard/mouse not working</strong><p>Replace batteries first (most common fix). Re-pair the USB dongle: unplug and replug the receiver, press the connect button on the device. Ensure no wireless interference from nearby devices.</p></div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-content"><strong>Keys not working / wrong characters</strong><p>Check if Num Lock or Fn Lock is accidentally enabled. Check keyboard language settings (Settings → Time & Language → Language). Test in a different application to rule out app-specific issue.</p></div></div>
+      </div>
+    </div>
+
+    <!-- WINDOWS PAGE -->
+    <div class="page" id="page-windows">
+      <div class="back-btn" onclick="showPage('home', document.querySelector('[onclick*=home]'))">← Back to Home</div>
+      <div class="article-header">
+        <div class="article-tags"><span class="tag purple">OS</span><span class="tag">Tier 1-2</span></div>
+        <h2>Windows Troubleshooting</h2>
+        <div class="article-meta"><span>⏱ Est. resolution: 10–30 min</span></div>
+      </div>
+
+      <h3>Windows Won't Boot</h3>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-content"><strong>Force restart and boot to Safe Mode</strong><p>Hold Shift while clicking Restart → Troubleshoot → Advanced Options → Startup Settings → Enable Safe Mode. If it boots in Safe Mode, a third-party app or driver is causing the issue.</p></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-content"><strong>Run Startup Repair</strong><p>Advanced Options → Startup Repair. Windows will automatically diagnose and attempt to fix boot issues.</p></div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-content"><strong>Run SFC and DISM</strong><p>Boot to Safe Mode with Command Prompt and run:</p></div></div>
+      </div>
+      <div class="code-block">
+        <span class="code-label">CMD (Admin)</span>
+        sfc /scannow<br>
+        DISM /Online /Cleanup-Image /RestoreHealth
+      </div>
+
+      <h3>Blue Screen of Death (BSOD)</h3>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-content"><strong>Note the stop code</strong><p>Common codes: IRQL_NOT_LESS_OR_EQUAL (driver issue), MEMORY_MANAGEMENT (RAM issue), CRITICAL_PROCESS_DIED (corrupted system file).</p></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-content"><strong>Check Event Viewer</strong><p>Event Viewer → Windows Logs → System → filter for Critical/Error events around the time of the crash.</p></div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-content"><strong>Roll back recent driver/update</strong><p>Device Manager → right-click the flagged device → Properties → Driver → Roll Back Driver. Or Settings → Windows Update → View update history → Uninstall updates.</p></div></div>
+      </div>
+
+      <h3>Common Windows Commands</h3>
+      <div class="code-block">
+        <span class="code-label">Quick Reference</span>
+        msconfig          → Startup/services configuration<br>
+        eventvwr          → Event Viewer<br>
+        resmon            → Resource Monitor<br>
+        perfmon           → Performance Monitor<br>
+        chkdsk C: /f /r   → Check and repair disk errors (needs reboot)<br>
+        gpupdate /force   → Force Group Policy refresh
+      </div>
+    </div>
+
+    <!-- MACOS PAGE -->
+    <div class="page" id="page-macos">
+      <div class="back-btn" onclick="showPage('home', document.querySelector('[onclick*=home]'))">← Back to Home</div>
+      <div class="article-header">
+        <div class="article-tags"><span class="tag purple">OS</span><span class="tag">Tier 1-2</span></div>
+        <h2>macOS Troubleshooting</h2>
+      </div>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-content"><strong>Application freezing</strong><p>Force quit: Cmd + Option + Esc → select app → Force Quit. If recurring, check Console.app for crash logs to identify the root cause.</p></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-content"><strong>Reset NVRAM/PRAM</strong><p>Shut down → power on → immediately hold Cmd + Option + P + R for 20 seconds. Resolves display, sound, and startup disk issues.</p></div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-content"><strong>Reset SMC (Intel Macs)</strong><p>Shutdown → hold Shift + Control + Option + Power for 10 sec → release → power on. Fixes battery, thermal, and power issues.</p></div></div>
+        <div class="step"><div class="step-num">4</div><div class="step-content"><strong>macOS won't boot</strong><p>Hold Cmd + R on boot → macOS Recovery → run Disk Utility First Aid on the startup disk → Reinstall macOS if needed.</p></div></div>
+      </div>
+      <h3>Useful macOS Terminal Commands</h3>
+      <div class="code-block">
+        <span class="code-label">Terminal</span>
+        sudo dscacheutil -flushcache      → Flush DNS<br>
+        networksetup -listallhardwareports → List network interfaces<br>
+        top -o cpu                         → Sort processes by CPU<br>
+        diskutil list                      → List all drives
+      </div>
+    </div>
+
+    <!-- PERFORMANCE PAGE -->
+    <div class="page" id="page-performance">
+      <div class="back-btn" onclick="showPage('home', document.querySelector('[onclick*=home]'))">← Back to Home</div>
+      <div class="article-header">
+        <div class="article-tags"><span class="tag purple">OS</span><span class="tag">Tier 1</span><span class="tag orange">Common</span></div>
+        <h2>Slow Computer / Performance</h2>
+      </div>
+      <p>Performance issues are among the most subjective tickets. Always quantify the problem first — get specifics about what is slow and when it started.</p>
+      <h3>Quick Wins (Resolve ~70% of cases)</h3>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-content"><strong>Check disk space</strong><p>If the system drive (C:) is over 85% full, performance degrades significantly. Suggest Disk Cleanup or clearing temporary files.</p></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-content"><strong>Disable startup programs</strong><p>Task Manager → Startup tab → disable all non-essential programs. This is the single most impactful fix for slow boot times.</p></div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-content"><strong>Check RAM and CPU usage</strong><p>Task Manager → Performance. If RAM is consistently at 90%+, the machine may need a RAM upgrade or has a memory leak. If CPU is pegged, identify the culprit process.</p></div></div>
+        <div class="step"><div class="step-num">4</div><div class="step-content"><strong>Run malware scan</strong><p>A sudden performance drop often indicates malware. Run Windows Defender full scan. If infection found, escalate to security team immediately — do not attempt to clean manually.</p></div></div>
+        <div class="step"><div class="step-num">5</div><div class="step-content"><strong>Check for failing hard drive</strong><p>Run SMART diagnostics using CrystalDiskInfo (free). Reallocated Sectors Count or Pending Sectors > 0 = drive failing. Escalate for hardware replacement and data backup immediately.</p></div></div>
+      </div>
+    </div>
+
+    <!-- EMAIL PAGE -->
+    <div class="page" id="page-email">
+      <div class="back-btn" onclick="showPage('home', document.querySelector('[onclick*=home]'))">← Back to Home</div>
+      <div class="article-header">
+        <div class="article-tags"><span class="tag red">Applications</span><span class="tag">Tier 1</span><span class="tag orange">Very Common</span></div>
+        <h2>Email / Outlook Issues</h2>
+        <div class="article-meta"><span>⏱ Est. resolution: 5–15 min</span><span>📞 FCR: ~90%</span></div>
+      </div>
+
+      <h3>Outlook Not Sending/Receiving</h3>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-content"><strong>Check connection status</strong><p>Bottom right of Outlook — should say "Connected to Microsoft Exchange" or "Connected". If "Disconnected" or "Trying to connect", verify network connectivity first.</p></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-content"><strong>Check Outbox for stuck emails</strong><p>Emails stuck in Outbox (often with attachments too large) block all sending. Delete or reduce attachment size.</p></div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-content"><strong>Repair the Outlook profile</strong><p>Control Panel → Mail → Show Profiles → Add a new profile, then set as default. Or run: <code>outlook.exe /cleanprofile</code></p></div></div>
+        <div class="step"><div class="step-num">4</div><div class="step-content"><strong>Rebuild the OST/PST file</strong><p>Close Outlook. Go to <code>%localappdata%\Microsoft\Outlook\</code> → rename the .ost file to .ost.old → reopen Outlook (it will rebuild the file — may take 10-30 min).</p></div></div>
+      </div>
+
+      <h3>Common Outlook Scenarios</h3>
+      <div class="qa-block">
+        <div class="qa-question"><span class="qa-q-badge">Q</span> User not receiving emails from external senders</div>
+        <div class="qa-answer">Check Junk/Spam folder first. Then check if the sender's domain is on the organization's block list (requires Exchange admin access — escalate if needed). Ask the sender to check if they received a delivery failure notice.</div>
+      </div>
+      <div class="qa-block">
+        <div class="qa-question"><span class="qa-q-badge">Q</span> Outlook keeps asking for password</div>
+        <div class="qa-answer">This is almost always a credential caching issue. Go to <strong>Control Panel → Credential Manager → Windows Credentials</strong> → remove all entries containing "Office" or "MicrosoftOffice". Reopen Outlook and re-enter credentials.</div>
+      </div>
+      <div class="qa-block">
+        <div class="qa-question"><span class="qa-q-badge">Q</span> Outlook running very slowly / freezing</div>
+        <div class="qa-answer">Disable add-ins: File → Options → Add-ins → Manage COM Add-ins → uncheck all → restart Outlook. If resolved, re-enable one by one to find the culprit. Also check if the mailbox size is over 50GB — large mailboxes slow Outlook significantly.</div>
+      </div>
+    </div>
+
+    <!-- OFFICE PAGE -->
+    <div class="page" id="page-office">
+      <div class="back-btn" onclick="showPage('home', document.querySelector('[onclick*=home]'))">← Back to Home</div>
+      <div class="article-header">
+        <div class="article-tags"><span class="tag red">Applications</span><span class="tag">Tier 1</span></div>
+        <h2>Microsoft Office / 365</h2>
+      </div>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-content"><strong>Office product is unlicensed / subscription expired</strong><p>Sign out of Office (File → Account → Sign Out) → sign back in with the correct Microsoft 365 account. If still unlicensed, check license assignment in Microsoft 365 Admin Center — escalate to admin if needed.</p></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-content"><strong>Office application crashes on launch</strong><p>Run Office Repair: Control Panel → Programs → Office → Change → Quick Repair first. If that fails, run Online Repair (requires internet, reinstalls Office components).</p></div></div>
+        <div class="step"><div class="step-num">3</div>
+                <div class="step-content"><strong>OneDrive sync issues</strong><p>Right-click OneDrive icon in system tray → Pause sync → Resume sync. If stuck, sign out of OneDrive → sign back in. Check that file names don't contain characters OneDrive doesn't support (# % * : < > ? / \ |).</p></div></div>
+        <div class="step"><div class="step-num">4</div><div class="step-content"><strong>Teams not loading / blank screen</strong><p>Clear Teams cache: close Teams → navigate to <code>%appdata%\Microsoft\Teams\</code> → delete contents of Cache, blob_storage, databases, GPUCache, Local Storage, tmp folders → restart Teams.</p></div></div>
+      </div>
+    </div>
+
+    <!-- BROWSER PAGE -->
+    <div class="page" id="page-browser">
+      <div class="back-btn" onclick="showPage('home', document.querySelector('[onclick*=home]'))">← Back to Home</div>
+      <div class="article-header">
+        <div class="article-tags"><span class="tag red">Applications</span><span class="tag">Tier 1</span></div>
+        <h2>Browser & Web App Issues</h2>
+      </div>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-content"><strong>Website not loading</strong><p>Clear cache and cookies: Ctrl + Shift + Delete → select All time → clear browsing data. Then test in Incognito/Private mode — if it works there, the issue is cached data or an extension.</p></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-content"><strong>Browser extension causing issues</strong><p>Disable all extensions → reload the page → re-enable one at a time. Ad blockers frequently break corporate web portals.</p></div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-content"><strong>SSL certificate errors</strong><p>Check if system date/time is correct (wrong date = SSL validation failure). If the error is on a corporate site only, the corporate SSL certificate may have expired — escalate to network/security team.</p></div></div>
+        <div class="step"><div class="step-num">4</div><div class="step-content"><strong>Web app works in one browser but not another</strong><p>Some corporate apps require IE Mode in Edge (Edge → Settings → Default Browser → add the site URL to IE mode list). Also check if specific browser is required per the app's documentation.</p></div></div>
+      </div>
+    </div>
+
+    <!-- ACTIVE DIRECTORY PAGE -->
+    <div class="page" id="page-ad">
+      <div class="back-btn" onclick="showPage('home', document.querySelector('[onclick*=home]'))">← Back to Home</div>
+      <div class="article-header">
+        <div class="article-tags"><span class="tag">Account Mgmt</span><span class="tag">Tier 1</span><span class="tag orange">Common</span></div>
+        <h2>Active Directory / Account Management</h2>
+        <div class="article-meta"><span>⏱ Est. resolution: 2–5 min</span><span>📞 FCR: ~95%</span></div>
+      </div>
+
+      <h3>Account Lockout</h3>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-content"><strong>Verify identity before taking action</strong><p>Confirm employee ID, department, and manager name. Never unlock an account without identity verification — this is a security control.</p></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-content"><strong>Check lockout source</strong><p>In AD Users and Computers, check the user's "Last bad password" and "Bad password count". Use Microsoft's Account Lockout and Management Tools (LockoutStatus.exe) to identify which DC is locking the account.</p></div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-content"><strong>Unlock the account</strong><p>AD Users and Computers → find user → right-click Properties → Account tab → check "Unlock account" → Apply.</p></div></div>
+        <div class="step"><div class="step-num">4</div><div class="step-content"><strong>Address the root cause</strong><p>Ask user to update their password on all mobile devices and mapped drives. If repeat lockouts occur, investigate for unauthorized access attempts and escalate to security team.</p></div></div>
+      </div>
+
+      <h3>New User Account Setup Checklist</h3>
+      <div class="callout success">
+        <div class="callout-icon">✅</div>
+        <p>Create AD account → assign to correct OUs and Security Groups → set up email mailbox in Exchange/M365 → configure VPN access → map network drives via GPO → provision hardware → send welcome email with login instructions.</p>
+      </div>
+    </div>
+
+    <!-- PASSWORD PAGE -->
+    <div class="page" id="page-password">
+      <div class="back-btn" onclick="showPage('home', document.querySelector('[onclick*=home]'))">← Back to Home</div>
+      <div class="article-header">
+        <div class="article-tags"><span class="tag">Account Mgmt</span><span class="tag">Tier 1</span></div>
+        <h2>Password Resets & MFA</h2>
+        <div class="article-meta"><span>⏱ Est. resolution: 2–5 min</span></div>
+      </div>
+      <div class="callout danger">
+        <div class="callout-icon">🔒</div>
+        <p><strong>Security critical:</strong> Always verify user identity before performing a password reset. Check employee ID or use your organization's identity verification procedure. Never reset a password via email request alone.</p>
+      </div>
+      <div class="steps">
+        <div class="step"><div class="step-num">1</div><div class="step-content"><strong>Perform the reset</strong><p>AD Users and Computers → find user → right-click → Reset Password → set a temporary password → check "User must change password at next logon".</p></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-content"><strong>Communicate securely</strong><p>Share the temporary password verbally (by phone) or via a separate secure channel — never by email. This prevents credential interception.</p></div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-content"><strong>MFA reset (lost device)</strong><p>If user lost their MFA device, contact the security team for a temporary bypass code. Re-enroll MFA via the identity portal once the user has a new device. Document the bypass in the ticket.</p></div></div>
+      </div>
+      <h3>Password Policy Reminders</h3>
+      <div class="qa-block">
+        <div class="qa-question"><span class="qa-q-badge">Q</span> User frustrated that password expired — says they just changed it 30 days ago</div>
+        <div class="qa-answer">Empathize with the frustration, then explain that the policy is set by the organization for security compliance and is not something the service desk can change for individuals. Perform the reset and note it in the ticket. If the user wants the policy reviewed, direct them to submit a formal request through their manager to IT leadership.</div>
+      </div>
+    </div>
+
+    <!-- TICKETING PAGE -->
+    <div class="page" id="page-ticketing">
+      <div class="back-btn" onclick="showPage('home', document.querySelector('[onclick*=home]'))">← Back to Home</div>
+      <div class="article-header">
+        <div class="article-tags"><span class="tag" style="background:rgba(210,153,34,0.1);border-color:rgba(210,153,34,0.3);color:#d29922;">Service Desk</span></div>
+        <h2>Ticket Management Best Practices</h2>
+      </div>
+      <h3>Anatomy of a Good Ticket</h3>
+      <div class="code-block">
+        <span class="code-label">Ticket Template</span>
+        Title: [Issue Type] — [Affected System/App] — [User/Team]<br><br>
+        REPORTED BY: [Name, Department, Phone/Email]<br>
+        PRIORITY: P1 / P2 / P3 / P4<br>
+        CATEGORY: Hardware / Software / Network / Account<br><br>
+        DESCRIPTION:<br>
+        What is the issue? (specific, not vague — "Outlook crashes when opening PDFs")<br>
+        When did it start?<br>
+        How many users affected?<br>
+        Is there a workaround in place?<br><br>
+        STEPS TAKEN:<br>
+        1. [Action taken] → [Result]<br>
+        2. [Action taken] → [Result]<br><br>
+        RESOLUTION: [Exact steps taken to resolve]<br>
+        ROOT CAUSE: [Why did this happen?]<br>
+        PREVENTION: [How to avoid recurrence?]
+      </div>
+      <h3>Priority Levels</h3>
+      <table class="esc-table">
+        <tr><th>Priority</th><th>Definition</th><th>Response SLA</th><th>Example</th></tr>
+        <tr><td><strong style="color:#f78166">P1 — Critical</strong></td><td>Full service outage, security breach</td><td>15 minutes</td><td>Server down, ransomware detected</td></tr>
+        <tr><td><strong style="color:#d29922">P2 — High</strong></td><td>Major feature/service impaired</td><td>2 hours</td><td>Email down for a department</td></tr>
+        <tr><td><strong style="color:#58a6ff">P3 — Medium</strong></td><td>Non-critical service impaired</td><td>8 hours</td><td>Printer offline for one user</td></tr>
+        <tr><td><strong style="color:#3fb950">P4 — Low</strong></td><td>Minor issue, workaround available</td><td>72 hours</td><td>Mouse scroll wheel stiff</td></tr>
+      </table>
+    </div>
+
+    <!-- ESCALATION PAGE -->
+    <div class="page" id="page-escalation">
+      <div class="back-btn" onclick="showPage('home', document.querySelector('[onclick*=home]'))">← Back to Home</div>
+      <div class="article-header">
+        <div class="article-tags"><span class="tag" style="background:rgba(210,153,34,0.1);border-color:rgba(210,153,34,0.3);color:#d29922;">Service Desk</span></div>
+        <h2>Escalation Procedures</h2>
+      </div>
+      <h3>When to Escalate</h3>
+      <table class="esc-table">
+        <tr><th>Situation</th><th>Escalate To</th><th>Information to Provide</th></tr>
+        <tr><td>Network-wide outage (5+ users)</td><td>Network / Infrastructure Team</td><td>Affected area, symptoms, time started, traceroute results</td></tr>
+        <tr><td>Security incident (malware, unauthorized access)</td><td>Security / SIEM Team</td><td>Device hostname, user account, suspicious activity details — DO NOT attempt to clean</td></tr>
+        <tr><td>Server or shared service down</td><td>Systems / Server Team</td><td>Service name, error messages, affected users count, business impact</td></tr>
+        <tr><td>Application-specific bug (reproducible)</td><td>Application / Dev Team</td><td>Steps to reproduce, error codes, screenshots, affected version</td></tr>
+        <tr><td>Hardware failure confirmed</td><td>Hardware / Asset Team</td><td>Device serial number, failure mode, user details for replacement</td></tr>
+      </table>
+      <h3>Escalation Script</h3>
+      <div class="callout info">
+        <div class="callout-icon">💬</div>
+        <p><strong>"Hi [Team Name], I'm escalating ticket #[XXXX]. The issue is [brief description]. I've already tried [steps taken] with [results]. The user is [Name] in [Department] and the business impact is [impact]. Can you take ownership of this? I'll update the ticket now with all details."</strong></p>
+      </div>
+    </div>
+
+  </div><!-- end content -->
+</div><!-- end main -->
+
+<script>
+  function showPage(id, navEl) {
+    // Hide all pages
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    // Show target
+    const page = document.getElementById('page-' + id);
+    if (page) page.classList.add('active');
+
+    // Update nav
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    if (navEl) navEl.classList.add('active');
+
+    // Update breadcrumb
+    const labels = {
+      home: 'Home', wifi: 'Wi-Fi Troubleshooting', vpn: 'VPN Issues',
+      'network-slow': 'Slow Network', printer: 'Printer Problems',
+      monitor: 'Monitor Issues', peripherals: 'Keyboard & Mouse',
+      windows: 'Windows Troubleshooting', macos: 'macOS Troubleshooting',
+      performance: 'Slow Computer', email: 'Email / Outlook',
+      office: 'Microsoft Office 365', browser: 'Browser Issues',
+      ad: 'Active Directory', password: 'Password Resets',
+      ticketing: 'Ticket Management', escalation: 'Escalation Procedures'
+    };
+    document.getElementById('breadcrumb').textContent = labels[id] || id;
+    window.scrollTo(0, 0);
+  }
+
+  function handleSearch(val) {
+    const q = val.toLowerCase().trim();
+    if (!q) return;
+    const map = {
+      'wifi': ['wifi','wi-fi','wireless','internet','network','connect'],
+      'printer': ['print','printer','offline','paper','jam','ink','toner'],
+      'vpn': ['vpn','remote','tunnel','cisco','pulse'],
+      'email': ['email','outlook','mail','smtp','calendar','inbox'],
+      'password': ['password','reset','locked','lock','mfa','2fa','authenticator'],
+      'ad': ['active directory','account','ad','user','lockout','domain'],
+      'windows': ['windows','bsod','blue screen','boot','startup','crash'],
+      'performance': ['slow','performance','ram','cpu','memory','speed'],
+      'ticketing': ['ticket','sla','priority','management'],
+      'escalation': ['escalate','procedure','team']
+    };
+    for (const [page, keywords] of Object.entries(map)) {
+      if (keywords.some(k => q.includes(k) || k.includes(q))) {
+        const navEl = document.querySelector(`[onclick*="'${page}'"]`);
+        showPage(page, navEl);
+        return;
+      }
+    }
+  }
+</script>
+
+</body>
+</html>
+
